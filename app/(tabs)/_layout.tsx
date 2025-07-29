@@ -1,59 +1,101 @@
-import React from 'react';
-import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { Link, Tabs } from 'expo-router';
-import { Pressable } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from "react-native";
+import Feather from "@expo/vector-icons/Feather";
+import { Tabs } from "expo-router";
+import { useAuth } from "@clerk/clerk-expo";
+import { Redirect, router } from "expo-router";
 
-import Colors from '@/constants/Colors';
-import { useColorScheme } from '@/components/useColorScheme';
-import { useClientOnlyValue } from '@/components/useClientOnlyValue';
+import { Colors } from "@/constant/Colors";
 
-// You can explore the built-in icon families and icons on the web at https://icons.expo.fyi/
-function TabBarIcon(props: {
-  name: React.ComponentProps<typeof FontAwesome>['name'];
-  color: string;
-}) {
-  return <FontAwesome size={28} style={{ marginBottom: -3 }} {...props} />;
-}
+export default function TabsLayout() {
+  const { isSignedIn } = useAuth();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  if (!isSignedIn) {
+    return <Redirect href={"/masuk"} />;
+  }
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        // Disable the static render of the header on web
-        // to prevent a hydration error in React Navigation v6.
-        headerShown: useClientOnlyValue(false, true),
-      }}>
+        headerShown: false,
+        tabBarActiveTintColor: Colors.Blue700,
+        tabBarInactiveTintColor: Colors.Black,
+        tabBarShowLabel: false,
+        tabBarStyle: {
+          backgroundColor: Colors.Blue50,
+          borderWidth: 0,
+          height: 60,
+          paddingTop: 8,
+          borderTopWidth: 0,
+          elevation: 0,
+          shadowOpacity: 0,
+        },
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Tab One',
-          tabBarIcon: ({ color }) => <TabBarIcon name="code" color={color} />,
-          headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable>
-                {({ pressed }) => (
-                  <FontAwesome
-                    name="info-circle"
-                    size={25}
-                    color={Colors[colorScheme ?? 'light'].text}
-                    style={{ marginRight: 15, opacity: pressed ? 0.5 : 1 }}
-                  />
-                )}
-              </Pressable>
-            </Link>
+          title: "home",
+          tabBarIcon: ({ color }) => (
+            <Feather name="home" size={24} color={color} />
           ),
         }}
       />
       <Tabs.Screen
-        name="two"
+        name="riwayat"
         options={{
-          title: 'Tab Two',
-          tabBarIcon: ({ color }) => <TabBarIcon name="code" color={color} />,
+          title: "riwayat",
+          tabBarIcon: ({ color }) => (
+            <Feather name="book" size={24} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="camera"
+        options={{
+          title: "camera",
+          tabBarButton: () => (
+            <TouchableOpacity style={styles.cameraButton} onPress={() => {router.push("/detection")}}>
+              <View style={styles.cameraIconContainer}>
+                <Feather name="camera" size={32} color={Colors.White} />
+              </View>
+            </TouchableOpacity>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="rekomendasi"
+        options={{
+          title: "rekomendasi",
+          tabBarIcon: ({ color }) => (
+            <Feather name="search" size={24} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="chatbot"
+        options={{
+          title: "chatbot",
+          tabBarIcon: ({ color }) => (
+            <Feather name="message-square" size={24} color={color} />
+          ),
         }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  cameraButton: {
+    top: -16,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  cameraIconContainer: {
+    width: 64,
+    height: 64,
+    backgroundColor: Colors.Blue700,
+    borderRadius: 32,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+});
